@@ -1,0 +1,7 @@
+name: t
+on: workflow_dispatch
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -s -o - -w "HTTP:%{http_code}" https://api.pro.football.fun/health
