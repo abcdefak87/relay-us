@@ -1,0 +1,19 @@
+name: relay
+on: workflow_dispatch
+jobs:
+  relay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: loop
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.email relay@local; git config user.name relay
+          for i in $(seq 1 600); do
+            git pull --rebase -q origin main 2>/dev/null || git pull --rebase -q origin main
+            python3 relay.py || true
+            if ! git diff --quiet || ! git diff --cached --quiet; then git add -A; git commit -qm t; git push -q origin main 2>/dev/null; fi
+            sleep 4
+          done
